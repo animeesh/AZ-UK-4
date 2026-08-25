@@ -1,0 +1,8 @@
+python-multipart
+pandas
+fastapi
+uvicorn
+openai 
+python-dotenv
+pdf2image
+numpy==1.24.3
