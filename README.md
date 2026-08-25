@@ -43,7 +43,7 @@ The project aims to:
     ├── data/               # Data files
     ├── utils/              # Utility/helper functions
     ├── .env                # Environment variables
-    ├── requirements.txt    # Python dependencies
+    ├── requirements.txt    # Python dependencies pip
     ├── main.py             # Main entry point
     └── README.md           # Project documentation
 
