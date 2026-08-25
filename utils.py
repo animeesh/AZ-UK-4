@@ -1,17 +1,19 @@
 import base64
+import json
+import os
+
 import openai
 import pandas as pd
+from dotenv import load_dotenv
 from pdf2image import convert_from_path
 from PIL import Image
-from dotenv import load_dotenv
-from IPython.display import display
-import json
 
 # Load environment variables
 load_dotenv()
-OPENAI_API_KEY="sk-open api"
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY") or ""
 
-openai.api_key = OPENAI_API_KEY #os.getenv("OPENAI_API_KEY")
+if OPENAI_API_KEY:
+    openai.api_key = OPENAI_API_KEY
 
 # Step 1: Convert PDF to Image
 def pdf_to_image(pdf_path, dpi=200, page_num=0):
@@ -28,6 +30,9 @@ def encode_image(image: Image.Image):
 
 # Step 3: Send to GPT-4o
 def extract_from_image(image: Image.Image, prompt: str):
+    if not OPENAI_API_KEY:
+        raise ValueError("OPENAI_API_KEY is not set. Add it to your .env file before calling the service.")
+
     base64_image = encode_image(image)
 
     response = openai.chat.completions.create(
@@ -68,8 +73,16 @@ def extract_from_pdf(pdf_path,prompt):
 
 
 def extract_and_append_to_csv(extraction, csv_file="test.csv"):
-    # Load the CSV
-    df = pd.read_csv(csv_file)
+    # Load the CSV if it exists, otherwise create a blank template
+    if os.path.exists(csv_file):
+        df = pd.read_csv(csv_file)
+    else:
+        df = pd.DataFrame(columns=[
+            "Total claim amount (inc VAT)",
+            "Invoice item date",
+            "Invoice item description",
+        ])
+
     # Mapping extracted keys to actual CSV column names
     column_map = {
         "total_amount": "Total claim amount (inc VAT)",
@@ -90,7 +103,7 @@ def extract_and_append_to_csv(extraction, csv_file="test.csv"):
     df = pd.concat([df, pd.DataFrame([new_row])], ignore_index=True)
 
     # Save the updated CSV (overwrite or save as new)
-    df.to_csv("test.csv", index=False)
+    df.to_csv(csv_file, index=False)
 
-    print("Append done!",df.tail(1))
+    print("Append done!", df.tail(1))
     return df.tail(1)
